@@ -1,79 +1,108 @@
 import java.util.Scanner;
 
+// Base Class
 class Patient {
-    String patientId;
+    int patientId;
     String patientName;
 
-    Patient(String patientId, String patientName) {
-        this.patientId = patientId;
-        this.patientName = patientName;
+    // Default Constructor
+    Patient() {
+        patientId = 0;
+        patientName = "Unknown";
     }
 
-    void displayPatient() {
-        System.out.println("Patient ID   : " + patientId);
-        System.out.println("Patient Name : " + patientName);
+    // Parameterized Constructor
+    Patient(int id, String name) {
+        patientId = id;
+        patientName = name;
     }
 }
 
-class Admission extends Patient {
-    int numberOfDays;
+// Derived Class
+class AdmittedPatient extends Patient {
+    int daysAdmitted;
     double dailyCharge;
 
-    Admission(String patientId, String patientName, int numberOfDays, double dailyCharge) {
-        super(patientId, patientName);
-        this.numberOfDays = numberOfDays;
-        this.dailyCharge = dailyCharge;
+    // Default Constructor
+    AdmittedPatient() {
+        super();
+        daysAdmitted = 0;
+        dailyCharge = 2000;
     }
 
-    double calculateTotalBill() {
-        return numberOfDays * dailyCharge;
+    // Parameterized Constructor
+    AdmittedPatient(int id, String name, int days, double charge) {
+        super(id, name);
+        daysAdmitted = days;
+        dailyCharge = charge;
     }
 
-    void displayAdmission() {
-        displayPatient();
-        System.out.println("Days Admitted: " + numberOfDays);
-        System.out.println("Daily Charge : Rs. " + dailyCharge);
-    }
-}
-
-class InsuranceBilling extends Admission {
-    double claimAmount;
-
-    InsuranceBilling(String patientId, String patientName, int numberOfDays, double dailyCharge, double claimAmount) {
-        super(patientId, patientName, numberOfDays, dailyCharge);
-        this.claimAmount = claimAmount;
-    }
-
-    void displayBill() {
-        double totalBill = calculateTotalBill();
-        double finalPayable = Math.max(0, totalBill - claimAmount);
-
-        System.out.println("\n===== HOSPITAL BILLING DETAILS =====");
-        displayAdmission();
-        System.out.println("Total Bill   : Rs. " + totalBill);
-        System.out.println("Insurance Claim: Rs. " + claimAmount);
-        System.out.println("Final Payable: Rs. " + finalPayable);
+    // Method to calculate total hospital bill
+    double calculateBill() {
+        return daysAdmitted * dailyCharge;
     }
 }
 
-public class HospitalBillingDemo {
+// Derived Class
+class InsuredPatient extends AdmittedPatient {
+    double insuranceClaim;
+
+    // Default Constructor
+    InsuredPatient() {
+        super();
+        insuranceClaim = 0;
+    }
+
+    // Parameterized Constructor
+    InsuredPatient(int id, String name, int days, double charge, double claim) {
+        super(id, name, days, charge);
+        insuranceClaim = claim;
+    }
+
+    // Method to calculate final payable amount
+    double calculatePayableAmount() {
+        return calculateBill() - insuranceClaim;
+    }
+
+    // Method to display patient details
+    void display() {
+        System.out.println("\n========= Patient Billing Details =========");
+        System.out.println("Patient ID             : " + patientId);
+        System.out.println("Patient Name           : " + patientName);
+        System.out.println("Days Admitted          : " + daysAdmitted);
+        System.out.println("Daily Charge           : " + dailyCharge);
+        System.out.println("Total Hospital Bill    : " + calculateBill());
+        System.out.println("Insurance Claim Amount : " + insuranceClaim);
+        System.out.println("Final Payable Amount   : " + calculatePayableAmount());
+    }
+}
+
+// Main Class
+public class HospitalBilling {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
 
         System.out.print("Enter Patient ID: ");
-        String id = sc.nextLine();
+        int id = sc.nextInt();
+        sc.nextLine(); // Consume newline
+
         System.out.print("Enter Patient Name: ");
         String name = sc.nextLine();
+
         System.out.print("Enter Number of Days Admitted: ");
         int days = sc.nextInt();
-        System.out.print("Enter Daily Charge: ");
+
+        System.out.print("Enter Daily Hospital Charge: ");
         double charge = sc.nextDouble();
+
         System.out.print("Enter Insurance Claim Amount: ");
         double claim = sc.nextDouble();
 
-        InsuranceBilling bill = new InsuranceBilling(id, name, days, charge, claim);
-        bill.displayBill();
+        // Object Creation using Parameterized Constructor
+        InsuredPatient patient = new InsuredPatient(id, name, days, charge, claim);
 
+        // Display Details
+        patient.display();
         sc.close();
     }
 }
