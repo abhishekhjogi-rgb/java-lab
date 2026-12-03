@@ -1,64 +1,58 @@
-class VitalSignsMonitor extends Thread {
+// Thread 1
+class VitalMonitor extends Thread {
     @Override
     public void run() {
         try {
-            while (!Thread.currentThread().isInterrupted()) {
+            for (int i = 1; i <= 5; i++) {
                 System.out.println("Checking Heart Rate...");
                 Thread.sleep(1000);
             }
         } catch (InterruptedException e) {
-            System.out.println("Vital Signs Monitor stopped.");
+            System.out.println(e);
         }
     }
 }
 
+// Thread 2
 class MedicineReminder extends Thread {
     @Override
     public void run() {
         try {
-            while (!Thread.currentThread().isInterrupted()) {
+            for (int i = 1; i <= 5; i++) {
                 System.out.println("Time to Administer Medicine");
                 Thread.sleep(2000);
             }
         } catch (InterruptedException e) {
-            System.out.println("Medicine Reminder stopped.");
+            System.out.println(e);
         }
     }
 }
 
-class EmergencyAlertSystem extends Thread {
+// Thread 3
+class EmergencyAlert extends Thread {
     @Override
     public void run() {
         try {
-            while (!Thread.currentThread().isInterrupted()) {
+            for (int i = 1; i <= 5; i++) {
                 System.out.println("Monitoring Emergency Status");
                 Thread.sleep(3000);
             }
         } catch (InterruptedException e) {
-            System.out.println("Emergency Alert System stopped.");
+            System.out.println(e);
         }
     }
 }
 
-public class PatientMonitoringDemo {
+// Main Class
+public class HospitalMonitoringSystem {
     public static void main(String[] args) {
-        VitalSignsMonitor vitalSigns = new VitalSignsMonitor();
-        MedicineReminder medicineReminder = new MedicineReminder();
-        EmergencyAlertSystem emergencyAlert = new EmergencyAlertSystem();
+        VitalMonitor vm = new VitalMonitor();
+        MedicineReminder mr = new MedicineReminder();
+        EmergencyAlert ea = new EmergencyAlert();
 
-        vitalSigns.start();
-        medicineReminder.start();
-        emergencyAlert.start();
-
-        // Let the monitoring services run for 10 seconds before stopping
-        try {
-            Thread.sleep(10000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
-
-        vitalSigns.interrupt();
-        medicineReminder.interrupt();
-        emergencyAlert.interrupt();
+        // Starting all threads
+        vm.start();
+        mr.start();
+        ea.start();
     }
 }
