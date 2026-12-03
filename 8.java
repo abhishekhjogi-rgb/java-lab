@@ -1,89 +1,110 @@
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Iterator;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
+// User-defined Student class
 class Student implements Comparable<Student> {
-    int studentId;
-    String studentName;
-    double marks;
+    private int id;
+    private String name;
+    private double marks;
 
-    Student(int studentId, String studentName, double marks) {
-        this.studentId = studentId;
-        this.studentName = studentName;
+    public Student(int id, String name, double marks) {
+        this.id = id;
+        this.name = name;
         this.marks = marks;
     }
 
+    public double getMarks() {
+        return marks;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    // Comparable: Sort by marks
     @Override
-    public int compareTo(Student other) {
-        return Double.compare(this.marks, other.marks);
+    public int compareTo(Student s) {
+        return Double.compare(this.marks, s.marks);
     }
 
     @Override
     public String toString() {
-        return "ID: " + studentId + " | Name: " + studentName + " | Marks: " + marks;
+        return "ID: " + id +
+               ", Name: " + name +
+               ", Marks: " + marks;
     }
 }
 
-class StudentRepository<T> {
-    private ArrayList<T> records = new ArrayList<>();
+// Generic class
+class StudentManager<T> {
+    private ArrayList<T> students = new ArrayList<>();
 
-    public void add(T item) {
-        records.add(item);
+    public void addStudent(T student) {
+        students.add(student);
     }
 
-    public ArrayList<T> getAll() {
-        return records;
+    public ArrayList<T> getStudents() {
+        return students;
     }
+}
 
-    public void displayAll() {
-        Iterator<T> iterator = records.iterator();
+public class StudentManagement {
+    public static void main(String[] args) {
+        // Generic class storing Student objects
+        StudentManager<Student> manager = new StudentManager<>();
+
+        manager.addStudent(new Student(101, "Anu", 85));
+        manager.addStudent(new Student(102, "Rahul", 72));
+        manager.addStudent(new Student(103, "Priya", 91));
+        manager.addStudent(new Student(104, "Kiran", 65));
+        manager.addStudent(new Student(105, "Sneha", 88));
+
+        // 1. Display using Iterator
+        System.out.println("----- Student Details -----");
+        Iterator<Student> iterator = manager.getStudents().iterator();
         while (iterator.hasNext()) {
             System.out.println(iterator.next());
         }
-    }
-}
 
-public class StudentManagementDemo {
-    public static void main(String[] args) {
-        StudentRepository<Student> repo = new StudentRepository<>();
+        // 2. Sort using Comparable
+        System.out.println("\n----- Sorted by Marks -----");
+        Collections.sort(manager.getStudents());
+        for (Student s : manager.getStudents()) {
+            System.out.println(s);
+        }
 
-        repo.add(new Student(101, "Rohan", 85.5));
-        repo.add(new Student(102, "Ananya", 72.0));
-        repo.add(new Student(103, "Karthik", 91.0));
-        repo.add(new Student(104, "Meera", 68.5));
-        repo.add(new Student(105, "Vikram", 80.0));
+        // 3. Sort using Comparator
+        System.out.println("\n----- Sorted by Name -----");
+        Comparator<Student> nameComparator = Comparator.comparing(Student::getName);
+        Collections.sort(manager.getStudents(), nameComparator);
+        for (Student s : manager.getStudents()) {
+            System.out.println(s);
+        }
 
-        System.out.println("1. All Students (via Iterator):");
-        repo.displayAll();
+        // 4. Shuffle using Collections
+        System.out.println("\n----- Shuffled Student List -----");
+        Collections.shuffle(manager.getStudents());
+        for (Student s : manager.getStudents()) {
+            System.out.println(s);
+        }
 
-        // 2. Sort in ascending order of marks using Comparable
-        Collections.sort(repo.getAll());
-        System.out.println("\n2. Sorted by Marks (Ascending):");
-        repo.displayAll();
-
-        // 3. Sort alphabetically by name using Comparator
-        Collections.sort(repo.getAll(), Comparator.comparing(s -> s.studentName));
-        System.out.println("\n3. Sorted Alphabetically by Name:");
-        repo.displayAll();
-
-        // 4. Randomly rearrange using Collections.shuffle()
-        Collections.shuffle(repo.getAll());
-        System.out.println("\n4. Shuffled Student Records:");
-        repo.displayAll();
-
-        // 5. Java Stream API: Filter students >= 80 marks and extract names
-        System.out.println("\n5. Students scoring 80 or above:");
-        List<Student> topStudents = repo.getAll().stream()
-                .filter(s -> s.marks >= 80)
+        // 5. Stream API - filter()
+        System.out.println("\n----- Students Scoring 80 or Above -----");
+        List<Student> toppers = manager.getStudents()
+                .stream()
+                .filter(s -> s.getMarks() >= 80)
                 .collect(Collectors.toList());
-        topStudents.forEach(System.out::println);
+        for (Student s : toppers) {
+            System.out.println(s);
+        }
 
-        List<String> topNames = topStudents.stream()
-                .map(s -> s.studentName)
+        // 6. Stream API - map() and collect()
+        System.out.println("\n----- Names of Students Scoring 80 or Above -----");
+        List<String> names = toppers.stream()
+                .map(Student::getName)
                 .collect(Collectors.toList());
-        System.out.println("Names of students scoring 80 or above: " + topNames);
+        for (String name : names) {
+            System.out.println(name);
+        }
     }
 }
